@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}الإشعارات وجوجل شيت{% endblock %}
+
+{% block content %}
+<h1 class="page-title">الإشعارات وجوجل شيت</h1>
+
+<div class="card">
+    <h2>حالة الإيميل</h2>
+    {% if mail_ok %}
+        <p>✅ الإيميل مفعّل (المرسل: الحساب المحدد في ملف <code>.env</code>).</p>
+    {% else %}
+        <p>⚠️ الإيميل غير مفعّل بعد. الرسائل الحين تنطبع في التيرمينال بدل ما تنرسل.
+        لتفعيله حطي <code>MAIL_USERNAME</code> و <code>MAIL_PASSWORD</code> (كلمة مرور التطبيقات من جوجل) في ملف <code>.env</code> ثم أعيدي تشغيل السيرفر.</p>
+    {% endif %}
+    <p>الإيميلات اللي توصلها الإشعارات الحين:
+        {% if to_list %}<strong dir="ltr">{{ to_list|join(", ") }}</strong>{% else %}<strong>ما فيه إيميل</strong>{% endif %}
+    </p>
+    <form method="post" action="{{ url_for('admin.notifications_test_email') }}" class="inline-form">
+        <button class="btn" type="submit">إرسال إيميل تجريبي</button>
+    </form>
+</div>
+
+<form method="post" action="{{ url_for('admin.notifications_save') }}" class="card form">
+    <h2>الإعدادات</h2>
+
+    <label>إيميل الروضة لاستقبال الإشعارات
+        <input type="text" name="notify_email" dir="ltr" value="{{ cfg.notify_email }}" placeholder="school@example.com">
+    </label>
+    <p class="muted">لو أكثر من إيميل افصليهم بفاصلة. لو تركتيها فاضية نستخدم إيميلات حسابات المدراء.</p>
+
+    <h3>تنبيه وقت الذروة</h3>
+    <label class="check">
+        <input type="checkbox" name="enabled" {% if cfg.enabled %}checked{% endif %}>
+        تفعيل التنبيه
+    </label>
+    <label>أرسلي لي تنبيه لما تصل الطلبات قيد المراجعة إلى
+        <input type="number" name="threshold" min="1" max="1000" value="{{ cfg.threshold }}">
+        طلب
+    </label>
+    <label>وبحد أقصى إيميل واحد كل
+        <input type="number" name="interval" min="5" max="1440" value="{{ cfg.interval }}">
+        دقيقة
+    </label>
+    <p class="muted">الآن عدد الطلبات قيد المراجعة: <strong>{{ pending }}</strong>. التنبيه ما يُرسل إلا لو العدد وصل الحد.</p>
+
+    <h3>جوجل شيت</h3>
+    <label>رابط الشيت أو رقمه
+        <input type="text" name="sheet_id" dir="ltr" value="{{ cfg.sheet_id }}" placeholder="https://docs.google.com/spreadsheets/d/.../edit">
+    </label>
+
+    <button class="btn" type="submit">حفظ</button>
+</form>
+
+<div class="card">
+    <h2>حالة الربط مع جوجل شيت</h2>
+    <ul>
+        <li>{{ "✅" if sheet.library else "❌" }} مكتبة gspread {% if not sheet.library %}(شغّلي: <code>pip install gspread</code>){% endif %}</li>
+        <li>{{ "✅" if sheet.file else "❌" }} ملف <code>credentials.json</code> بجانب app.py</li>
+        <li>{{ "✅" if sheet.sheet_id else "❌" }} رقم الشيت</li>
+    </ul>
+    {% if sheet.service_email %}
+        <p>شاركي الشيت (كمحرّر Editor) مع هذا الإيميل:<br><strong dir="ltr">{{ sheet.service_email }}</strong></p>
+    {% endif %}
+
+    <div class="btn-row">
+        <form method="post" action="{{ url_for('admin.notifications_test_sheet') }}" class="inline-form">
+            <button class="btn" type="submit">اختبار الاتصال</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.notifications_sync_sheet') }}" class="inline-form">
+            <button class="btn" type="submit">رفع كل الطلبات للشيت الآن</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.notifications_test_peak') }}" class="inline-form">
+            <button class="btn" type="submit">تجربة تنبيه الذروة</button>
+        </form>
+    </div>
+    <p class="muted">كل طلب جديد يُضاف تلقائياً للشيت، وأي تغيير في الحالة أو موعد المقابلة يحدّث صفه.</p>
+</div>
+{% endblock %}

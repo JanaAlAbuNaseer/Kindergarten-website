@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة الطلبات{% endblock %}
+
+{% block content %}
+{% set is_admin = current_user.role == "admin" %}
+
+<h1 class="page-title">إدارة الطلبات</h1>
+
+{% if not is_admin %}
+    <p class="muted">أنت في وضع العرض فقط.</p>
+{% endif %}
+
+<div class="filter-tabs">
+    <a class="{% if not current %}active{% endif %}" href="{{ url_for('admin_applications.applications') }}">
+        الكل <span class="count">{{ total }}</span>
+    </a>
+    {% for key, label in labels.items() %}
+    <a class="{% if current == key %}active{% endif %}" href="{{ url_for('admin_applications.applications', status=key) }}">
+        {{ label }} <span class="count">{{ counts[key] }}</span>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    {% if items %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>رقم الطلب</th>
+                <th>وقت الطلب</th>
+                <th>الطفل</th>
+                <th>المرحلة</th>
+                <th>ولي الأمر</th>
+                <th>الحالة</th>
+                <th>المقابلة</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in items %}
+            <tr>
+                <td>#{{ a.id }}</td>
+                <td dir="ltr">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>{{ a.child_name }}</td>
+                <td>{{ a.level.name_ar }}</td>
+                <td>
+                    {{ a.user.first_name }} {{ a.user.last_name }}<br>
+                    <small dir="ltr">{{ a.user.phone }}</small><br>
+                    <small dir="ltr">{{ a.user.email }}</small>
+                </td>
+                <td><span class="tag status-{{ a.status }}">{{ labels[a.status] }}</span></td>
+                <td>
+                    {% if a.interview_at %}
+                        <span dir="ltr">{{ a.interview_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        {% if a.interview_notified_at %}<br><small class="muted">تم الإشعار</small>{% endif %}
+                    {% else %}—{% endif %}
+                </td>
+                <td class="actions"><a href="{{ url_for('admin_applications.application_detail', app_id=a.id) }}">فتح</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه طلبات في هذا القسم.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}
+التكاملات والإشعارات
+{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">
+    التكاملات والإشعارات
+</h1>
+
+<form method="POST" class="form">
+
+    <div class="card">
+
+        <h2>مستودع بيانات التسجيل</h2>
+
+        <label>
+            حالة المستودع
+
+            <select name="storage_enabled">
+
+                <option value="0"
+                {% if values.storage_enabled == '0' %}
+                selected
+                {% endif %}>
+                    معطل
+                </option>
+
+                <option value="1"
+                {% if values.storage_enabled == '1' %}
+                selected
+                {% endif %}>
+                    مفعل
+                </option>
+
+            </select>
+
+        </label>
+
+        <label>
+            مزود الخدمة
+
+            <select name="storage_provider">
+
+                <option value="google"
+                {% if values.storage_provider == 'google' %}
+                selected
+                {% endif %}>
+                    Google Sheets
+                </option>
+
+                <option value="microsoft" disabled>
+                    Excel Online - غير مكتمل
+                </option>
+
+            </select>
+
+        </label>
+
+        <label>
+            رابط أو معرف Google Sheets
+
+            <input
+                name="spreadsheet_id"
+                value="{{ values.spreadsheet_id }}"
+                dir="ltr"
+                placeholder="Spreadsheet URL">
+
+        </label>
+
+        <label>
+            اسم المستودع
+
+            <input
+                name="spreadsheet_name"
+                value="{{ values.spreadsheet_name }}">
+
+        </label>
+
+        <label>
+            بيانات Google Service Account
+
+            <textarea
+                name="google_credentials"
+                rows="6"
+                dir="ltr"
+                autocomplete="off"
+                placeholder="JSON Credentials"></textarea>
+
+        </label>
+
+        {% if values.google_credentials_configured %}
+
+        <p class="muted">
+            بيانات المصادقة محفوظة ومشفرة.
+            اترك الخانة فارغة للاحتفاظ بها.
+        </p>
+
+        {% endif %}
+
+        <label>
+            المزامنة التلقائية
+
+            <select name="auto_sync">
+
+                <option value="1"
+                {% if values.auto_sync == '1' %}
+                selected
+                {% endif %}>
+                    مفعلة
+                </option>
+
+                <option value="0"
+                {% if values.auto_sync == '0' %}
+                selected
+                {% endif %}>
+                    معطلة
+                </option>
+
+            </select>
+
+        </label>
+
+    </div>
+
+    <div class="card">
+
+        <h2>إعدادات البريد الإلكتروني</h2>
+
+        <label>
+            حالة الإشعارات البريدية
+
+            <select name="email_enabled">
+
+                <option value="0"
+                {% if values.email_enabled == '0' %}
+                selected
+                {% endif %}>
+                    معطلة
+                </option>
+
+                <option value="1"
+                {% if values.email_enabled == '1' %}
+                selected
+                {% endif %}>
+                    مفعلة
+                </option>
+
+            </select>
+
+        </label>
+
+        <label>
+            مزود البريد الإلكتروني
+
+            <select name="email_provider">
+
+                <option value="gmail"
+                {% if values.email_provider == 'gmail' %}
+                selected
+                {% endif %}>
+                    Gmail
+                </option>
+
+                <option value="outlook" disabled>
+                    Outlook - غير مكتمل
+                </option>
+
+                <option value="microsoft365" disabled>
+                    Microsoft 365 - غير مكتمل
+                </option>
+
+                <option value="smtp"
+                {% if values.email_provider == 'smtp' %}
+                selected
+                {% endif %}>
+                    SMTP مخصص
+                </option>
+
+            </select>
+
+        </label>
+
+        <label>
+            اسم المرسل
+
+            <input
+                name="sender_name"
+                value="{{ values.sender_name }}">
+
+        </label>
+
+        <label>
+            بريد المرسل
+
+            <input
+                type="email"
+                name="sender_email"
+                value="{{ values.sender_email }}"
+                dir="ltr">
+
+        </label>
+
+        <label>
+            البريد المستلم - مديرة الروضة
+
+            <input
+                type="email"
+                name="recipient_email"
+                value="{{ values.recipient_email }}"
+                dir="ltr">
+
+        </label>
+
+        <label>
+            اسم مستخدم SMTP
+
+            <input
+                name="smtp_username"
+                value="{{ values.smtp_username }}"
+                dir="ltr">
+
+        </label>
+
+        <label>
+            كلمة مرور التطبيق
+
+            <input
+                type="password"
+                name="smtp_password"
+                autocomplete="new-password">
+
+        </label>
+
+        {% if values.smtp_password_configured %}
+
+        <p class="muted">
+            كلمة المرور محفوظة ومشفرة.
+            اترك الخانة فارغة للاحتفاظ بها.
+        </p>
+
+        {% endif %}
+
+        <label>
+            خادم SMTP المخصص
+
+            <input
+                name="smtp_host"
+                value="{{ values.smtp_host }}"
+                dir="ltr">
+
+        </label>
+
+        <label>
+            منفذ SMTP
+
+            <input
+                type="number"
+                name="smtp_port"
+                min="1"
+                max="65535"
+                value="{{ values.smtp_port }}">
+
+        </label>
+
+    </div>
+
+    <div class="card">
+
+        <h2>الإشعارات الذكية</h2>
+
+        <label>
+            وضع الإشعارات
+
+            <select name="notification_mode">
+
+                <option value="smart"
+                {% if values.notification_mode == 'smart' %}
+                selected
+                {% endif %}>
+                    الوضع الذكي
+                </option>
+
+                <option value="instant"
+                {% if values.notification_mode == 'instant' %}
+                selected
+                {% endif %}>
+                    إشعار فوري
+                </option>
+
+                <option value="digest"
+                {% if values.notification_mode == 'digest' %}
+                selected
+                {% endif %}>
+                    تقرير مجمع
+                </option>
+
+                <option value="off"
+                {% if values.notification_mode == 'off' %}
+                selected
+                {% endif %}>
+                    إيقاف الإشعارات
+                </option>
+
+            </select>
+
+        </label>
+
+        <label>
+            عدد الطلبات للدخول في وضع الذروة
+
+            <input
+                type="number"
+                name="peak_threshold"
+                min="1"
+                max="1000"
+                value="{{ values.peak_threshold }}">
+
+        </label>
+
+        <label>
+            مدة قياس الذروة بالدقائق
+
+            <input
+                type="number"
+                name="peak_window_minutes"
+                min="1"
+                max="1440"
+                value="{{ values.peak_window_minutes }}">
+
+        </label>
+
+        <label>
+            مدة إرسال التقرير المجمع بالدقائق
+
+            <input
+                type="number"
+                name="digest_interval_minutes"
+                min="5"
+                max="1440"
+                value="{{ values.digest_interval_minutes }}">
+
+        </label>
+
+        <button
+            type="submit"
+            class="btn-big btn-solid">
+
+            حفظ جميع الإعدادات
+
+        </button>
+
+    </div>
+
+</form>
+
+<div class="card">
+
+    <h2>اختبار الخدمات والمزامنة</h2>
+
+    <div class="form-actions">
+
+        <form method="POST"
+              action="{{ url_for('developer_integrations.test_google') }}">
+
+            <button class="btn-big btn-solid">
+                اختبار Google Sheets
+            </button>
+
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('developer_integrations.test_email') }}">
+
+            <button class="btn-big btn-solid">
+                إرسال بريد تجريبي
+            </button>
+
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('developer_integrations.sync') }}">
+
+            <button class="btn-big btn-solid">
+                مزامنة الطلبات القديمة
+            </button>
+
+        </form>
+
+        <a class="btn-big"
+           href="{{ url_for('developer_integrations.logs') }}">
+
+            سجلات النظام
+
+        </a>
+
+        <a href="{{ url_for('developer.index') }}">
+
+            رجوع إلى لوحة المطور
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

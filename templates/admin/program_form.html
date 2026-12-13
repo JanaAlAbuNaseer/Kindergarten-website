@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{% if program %}تعديل برنامج{% else %}إضافة برنامج{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% if program %}تعديل برنامج{% else %}إضافة برنامج{% endif %}</h1>
+
+<div class="card">
+    <form method="POST" class="form">
+        <label>اسم البرنامج بالعربي *
+            <input name="name_ar" value="{{ form.name_ar or '' }}" required>
+        </label>
+
+        <label>اسم البرنامج بالإنجليزي (اختياري الحين)
+            <input name="name_en" value="{{ form.name_en or '' }}" dir="ltr">
+        </label>
+
+        <label>الوصف بالعربي
+            <textarea name="description_ar" rows="4">{{ form.description_ar or '' }}</textarea>
+        </label>
+
+        <label>الوصف بالإنجليزي (اختياري الحين)
+            <textarea name="description_en" rows="4" dir="ltr">{{ form.description_en or '' }}</textarea>
+        </label>
+
+        <label>الترتيب (الأصغر يظهر أول)
+            <input name="sort_order" type="number" value="{{ form.sort_order or 0 }}">
+        </label>
+
+        <label class="check">
+            <input name="is_active" type="checkbox" {% if form.is_active %}checked{% endif %}>
+            ظاهر للزوار
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ</button>
+            <a href="{{ url_for('admin.programs') }}">إلغاء</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

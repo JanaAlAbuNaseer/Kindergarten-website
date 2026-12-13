@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{% if payment %}تعديل طريقة دفع{% else %}إضافة طريقة دفع{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% if payment %}تعديل طريقة دفع{% else %}إضافة طريقة دفع{% endif %}</h1>
+
+<div class="card">
+    <form method="POST" class="form">
+        <label>اسم الطريقة بالعربي *
+            <input name="name_ar" value="{{ form.name_ar or '' }}" placeholder="مثال: تحويل بنكي" required>
+        </label>
+
+        <label>اسم الطريقة بالإنجليزي (اختياري الحين)
+            <input name="name_en" value="{{ form.name_en or '' }}" dir="ltr">
+        </label>
+
+        <label>التفاصيل بالعربي (رقم الآيبان أو تعليمات الدفع)
+            <textarea name="details_ar" rows="3">{{ form.details_ar or '' }}</textarea>
+        </label>
+
+        <label>التفاصيل بالإنجليزي (اختياري الحين)
+            <textarea name="details_en" rows="3" dir="ltr">{{ form.details_en or '' }}</textarea>
+        </label>
+
+        <label>الترتيب (الأصغر يظهر أول)
+            <input name="sort_order" type="number" value="{{ form.sort_order or 0 }}">
+        </label>
+
+        <label class="check">
+            <input name="is_active" type="checkbox" {% if form.is_active %}checked{% endif %}>
+            ظاهرة للزوار
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ</button>
+            <a href="{{ url_for('admin_fees.fees') }}">إلغاء</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

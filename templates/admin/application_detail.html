@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}طلب #{{ a.id }}{% endblock %}
+
+{% block content %}
+{% set is_admin = current_user.role == "admin" %}
+
+<div class="admin-head">
+    <h1 class="page-title">طلب #{{ a.id }}</h1>
+    <a href="{{ url_for('admin_applications.applications') }}">← رجوع للطلبات</a>
+</div>
+
+{% if not is_admin %}
+    <p class="muted">أنت في وضع العرض فقط.</p>
+{% endif %}
+
+<div class="card">
+    <h2>بيانات الطلب</h2>
+    <dl class="detail-list">
+        <dt>وقت الطلب</dt><dd dir="ltr">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+        <dt>الحالة</dt><dd><span class="tag status-{{ a.status }}">{{ labels[a.status] }}</span></dd>
+        <dt>اسم الطفل</dt><dd>{{ a.child_name }}</dd>
+        <dt>تاريخ الميلاد</dt><dd dir="ltr">{{ a.child_birthdate }}</dd>
+        <dt>الجنس</dt><dd>{% if a.child_gender == 'male' %}ذكر{% elif a.child_gender == 'female' %}أنثى{% else %}—{% endif %}</dd>
+        <dt>المرحلة</dt><dd>{{ a.level.name_ar }}</dd>
+        <dt>ملاحظات</dt><dd class="pre">{{ a.notes or '—' }}</dd>
+    </dl>
+</div>
+
+<div class="card">
+    <h2>ولي الأمر</h2>
+    <dl class="detail-list">
+        <dt>الاسم</dt><dd>{{ a.user.first_name }} {{ a.user.last_name }}</dd>
+        <dt>الجوال</dt>
+        <dd>
+            <span dir="ltr">{{ a.user.phone }}</span>
+            &nbsp;<a class="wa-link" href="https://wa.me/966{{ a.user.phone[1:] }}" target="_blank" rel="noopener">فتح واتساب</a>
+        </dd>
+        <dt>الإيميل</dt><dd dir="ltr">{{ a.user.email }}</dd>
+    </dl>
+</div>
+
+<div class="card">
+    <h2>الحالة وموعد المقابلة</h2>
+
+    {% if is_admin %}
+    <form method="POST" action="{{ url_for('admin_applications.application_update', app_id=a.id) }}" class="form">
+        <label>الحالة
+            <select name="status">
+                {% for key, label in labels.items() %}
+                    <option value="{{ key }}" {% if a.status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>موعد المقابلة
+            <input type="datetime-local" name="interview_at"
+                   value="{{ a.interview_at.strftime('%Y-%m-%dT%H:%M') if a.interview_at else '' }}">
+        </label>
+        <small>لو حددتي موعد والطلب لسه «قيد المراجعة»، ينتقل تلقائياً إلى «بانتظار المقابلة».</small>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ</button>
+        </div>
+    </form>
+    {% else %}
+    <dl class="detail-list">
+        <dt>الحالة</dt><dd>{{ labels[a.status] }}</dd>
+        <dt>موعد المقابلة</dt>
+        <dd dir="ltr">{{ a.interview_at.strftime('%Y-%m-%d %H:%M') if a.interview_at else '—' }}</dd>
+    </dl>
+    {% endif %}
+</div>
+
+{% if is_admin %}
+<div class="card">
+    <h2>إشعار المقابلة لولي الأمر</h2>
+
+    {% if a.interview_notified_at %}
+        <p class="msg-success">تم إرسال الإشعار بتاريخ <span dir="ltr">{{ a.interview_notified_at.strftime('%Y-%m-%d %H:%M') }}</span>. تقدرين ترسلينه مرة ثانية لو تغيّر الموعد.</p>
+    {% endif %}
+
+    {% if a.interview_at %}
+    <form method="POST" action="{{ url_for('admin_applications.application_notify', app_id=a.id) }}" class="form">
+        <label>تفاصيل إضافية للمقابلة (اختياري): المكان، ماذا يحضرون، ملاحظات
+            <textarea name="details" rows="4" maxlength="1000"></textarea>
+        </label>
+        <small>يوصل الإيميل لـ <span dir="ltr">{{ a.user.email }}</span> بالعربي والإنجليزي، وفيه اسم الطفل ورقم الطلب والموعد.</small>
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">إرسال إشعار المقابلة بالإيميل</button>
+        </div>
+    </form>
+    {% else %}
+        <p class="muted">حددي موعد المقابلة واحفظيه أول، ثم يظهر لك نموذج إرسال الإشعار.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

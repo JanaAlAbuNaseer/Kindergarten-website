@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة المطور{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">لوحة المطور</h1>
+
+<div class="dev-grid">
+
+    <a class="dev-card" href="{{ url_for('admin.report_list') }}">
+        <h3>
+            بلاغات الأعطال
+            {% if reports_badge %}
+            <span class="badge">{{ reports_badge }}</span>
+            {% endif %}
+        </h3>
+        <p>البلاغات اللي يرفعها المدراء: ردي عليها وغيّري حالتها.</p>
+    </a>
+
+    <a class="dev-card" href="{{ url_for('developer_errors.errors') }}">
+        <h3>سجل الأخطاء</h3>
+        <p>الأخطاء التقنية اللي صارت في الموقع، مع تفاصيلها ووقتها، وتعليم اللي انحل.</p>
+    </a>
+
+    <a class="dev-card" href="{{ url_for('developer.texts') }}">
+        <h3>النصوص</h3>
+        <p>غيّري أي كلمة في الموقع: الأزرار، العناوين، الرسائل، بالعربي والإنجليزي.</p>
+    </a>
+
+    <a class="dev-card" href="{{ url_for('developer.theme') }}">
+        <h3>الشكل</h3>
+        <p>الألوان، الخط، حجم الخط، واستدارة الأزرار.</p>
+    </a>
+
+    <a class="dev-card" href="{{ url_for('developer.site') }}">
+        <h3>بيانات الروضة واللوقو</h3>
+        <p>الاسم، التعريف، الرؤية، العنوان، روابط الخريطة والتقييم، ورفع اللوقو.</p>
+    </a>
+
+    <a class="dev-card" href="{{ url_for('developer_staff.staff') }}">
+        <h3>حسابات المدراء</h3>
+        <p>إنشاء حساب مدير، وتعيين أو إعادة تعيين كلمة مروره.</p>
+    </a>
+
+    <a class="dev-card" href="{{ url_for('admin_applications.applications') }}">
+        <h3>صفحات المدير (عرض فقط)</h3>
+        <p>الطلبات والبرامج والرسوم والتعليقات من لوحة المدير. تقدرين تشوفين، والتعديل للمدير.</p>
+    </a>
+
+    <a class="dev-card" href="{{ url_for('admin.notifications') }}">
+        <h3>الإشعارات وجوجل شيت</h3>
+        <p>إيميل الطلبات الجديدة، تنبيه وقت الذروة، وربط جوجل شيت.</p>
+    </a>
+
+</div>
+
+{% endblock %}

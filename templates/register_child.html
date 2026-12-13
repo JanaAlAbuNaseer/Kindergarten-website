@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('reg_title') }}{% endblock %}
+
+{% block content %}
+<div class="card auth-card wide">
+    <h1 class="page-title">{{ t('reg_title') }}</h1>
+    <p class="muted">{{ t('reg_intro') }}</p>
+
+    <form method="POST" class="form">
+        <label>{{ t('reg_level') }}
+            <select name="level_id" required>
+                <option value="">{{ t('reg_choose') }}</option>
+                {% for l in levels %}
+                    <option value="{{ l.id }}" {% if form.level_id|string == l.id|string %}selected{% endif %}>{{ loc(l, 'name') }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>{{ t('reg_child_name') }}
+            <input name="child_name" maxlength="100" value="{{ form.child_name or '' }}" required>
+        </label>
+
+        <label>{{ t('reg_birthdate') }}
+            <input name="child_birthdate" type="date" value="{{ form.child_birthdate or '' }}" required>
+        </label>
+
+        <div class="choice-box">
+            <span class="choice-title">{{ t('reg_gender') }}</span>
+            <label class="check"><input type="radio" name="child_gender" value="male" {% if form.child_gender == 'male' %}checked{% endif %} required> {{ t('reg_male') }}</label>
+            <label class="check"><input type="radio" name="child_gender" value="female" {% if form.child_gender == 'female' %}checked{% endif %}> {{ t('reg_female') }}</label>
+        </div>
+
+        <label>{{ t('reg_notes') }}
+            <textarea name="notes" rows="4" maxlength="1000">{{ form.notes or '' }}</textarea>
+        </label>
+
+        <div class="notice-box">
+            <strong>{{ t('reg_interview_title') }}</strong>
+            <p>{{ t('reg_interview_note') }}</p>
+        </div>
+
+        <button type="submit" class="btn-big btn-solid">{{ t('reg_submit') }}</button>
+    </form>
+</div>
+{% endblock %}

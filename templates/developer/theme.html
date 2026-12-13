@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}الشكل{% endblock %}
+
+{% block content %}
+<h1 class="page-title">الشكل: الألوان والخط والأزرار</h1>
+
+<div class="card">
+    <form method="POST" class="form">
+        <div class="color-grid">
+            <label>اللون الأساسي
+                <input type="color" name="main_color" value="{{ values.main_color }}">
+            </label>
+            <label>اللون الداكن (الفوتر والعناوين)
+                <input type="color" name="main_dark" value="{{ values.main_dark }}">
+            </label>
+            <label>لون خلفية الصفحة
+                <input type="color" name="bg_color" value="{{ values.bg_color }}">
+            </label>
+            <label>لون النص
+                <input type="color" name="text_color" value="{{ values.text_color }}">
+            </label>
+        </div>
+
+        <label>الخط
+            <select name="font">
+                {% for f in fonts %}
+                    <option value="{{ f }}" {% if values.font == f %}selected{% endif %}>{{ f }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>حجم الخط (12 إلى 22)
+            <input type="number" name="font_size" min="12" max="22" value="{{ values.font_size }}">
+        </label>
+
+        <label>استدارة الأزرار
+            <select name="btn_radius">
+                {% for code, info in radii.items() %}
+                    <option value="{{ code }}" {% if values.btn_radius == code %}selected{% endif %}>{{ info[0] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <p class="muted">خطوط قوقل (كايرو، تجوال، المراعي، نوتو كوفي) تحتاج إنترنت عند الزائر. إذا ما اشتغلت يرجع الخط تلقائياً لـ Tahoma.</p>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ</button>
+            <a href="{{ url_for('developer.index') }}">رجوع</a>
+        </div>
+    </form>
+
+    <form method="POST" class="form" onsubmit="return confirm('الرجوع للألوان والخط الأصلي؟');">
+        <input type="hidden" name="action" value="reset">
+        <div class="form-actions">
+            <button type="submit" class="link-danger">رجوع للشكل الأصلي</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}بلاغات الأعطال{% endblock %}
+
+{% block content %}
+{% set is_dev = current_user.role == "developer" %}
+
+<h1 class="page-title">{% if is_dev %}بلاغات الأعطال (كل المدراء){% else %}بلاغات الأعطال{% endif %}</h1>
+
+{% if not is_dev %}
+<div class="card">
+    <h2>رفع بلاغ جديد للمطور</h2>
+    <form method="POST" action="{{ url_for('admin.report_new') }}" class="form">
+        <label>عنوان المشكلة *
+            <input name="title" maxlength="150" placeholder="مثال: زر الحفظ ما يشتغل في صفحة الرسوم" required>
+        </label>
+
+        <label>نوع المشكلة
+            <select name="category">
+                {% for key, label in categories.items() %}
+                    <option value="{{ key }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>الأهمية
+            <select name="priority">
+                {% for key, label in priorities.items() %}
+                    <option value="{{ key }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>الصفحة المتأثرة (اختياري)
+            <input name="page" maxlength="200" placeholder="مثال: إدارة الرسوم، أو رابط الصفحة">
+        </label>
+
+        <label>وصف المشكلة *
+            <textarea name="description" rows="5" maxlength="3000"
+                      placeholder="وش اللي صار؟ وش كنتِ تسوين؟ وش المفروض يصير؟" required></textarea>
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">إرسال البلاغ للمطور</button>
+        </div>
+    </form>
+</div>
+{% else %}
+    <p class="muted">أنت المطور: تشوف بلاغات كل المدراء وترد عليها.</p>
+{% endif %}
+
+<div class="filter-tabs">
+    <a class="{% if not current %}active{% endif %}" href="{{ url_for('admin.report_list') }}">
+        الكل <span class="count">{{ total }}</span>
+    </a>
+    {% for key, label in statuses.items() %}
+    <a class="{% if current == key %}active{% endif %}" href="{{ url_for('admin.report_list', status=key) }}">
+        {{ label }} <span class="count">{{ counts[key] }}</span>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    {% if items %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>الوقت</th>
+                <th>العنوان</th>
+                {% if is_dev %}<th>المدير</th>{% endif %}
+                <th>النوع</th>
+                <th>الأهمية</th>
+                <th>الحالة</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in items %}
+            <tr>
+                <td>{{ r.id }}</td>
+                <td dir="ltr">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    {{ r.title }}
+                    {% if not r.reply_seen and r.user_id == current_user.id %}<span class="badge">رد جديد</span>{% endif %}
+                </td>
+                {% if is_dev %}<td>{{ r.user.first_name }} {{ r.user.last_name }}</td>{% endif %}
+                <td>{{ categories[r.category] }}</td>
+                <td>{% if r.priority == 'urgent' %}<span class="tag status-rejected">عاجل</span>{% else %}عادي{% endif %}</td>
+                <td><span class="tag report-{{ r.status }}">{{ statuses[r.status] }}</span></td>
+                <td class="actions"><a href="{{ url_for('admin.report_detail', report_id=r.id) }}">فتح</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه بلاغات {% if current %}في هذا القسم{% endif %}.</p>
+    {% endif %}
+</div>
+{% endblock %}

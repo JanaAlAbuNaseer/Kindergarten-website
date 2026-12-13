@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}بلاغ #{{ r.id }}{% endblock %}
+
+{% block content %}
+{% set is_dev = current_user.role == "developer" %}
+
+<div class="admin-head">
+    <h1 class="page-title">بلاغ #{{ r.id }}</h1>
+    <a href="{{ url_for('admin.report_list') }}">← رجوع للبلاغات</a>
+</div>
+
+<div class="card">
+    <h2>{{ r.title }}</h2>
+    <dl class="detail-list">
+        <dt>الحالة</dt><dd><span class="tag report-{{ r.status }}">{{ statuses[r.status] }}</span></dd>
+        <dt>الأهمية</dt><dd>{% if r.priority == 'urgent' %}<span class="tag status-rejected">عاجل</span>{% else %}عادي{% endif %}</dd>
+        <dt>النوع</dt><dd>{{ categories[r.category] }}</dd>
+        <dt>الصفحة المتأثرة</dt><dd>{{ r.page or '—' }}</dd>
+        <dt>رفعه</dt><dd>{{ r.user.first_name }} {{ r.user.last_name }}</dd>
+        <dt>وقت الرفع</dt><dd dir="ltr">{{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+        <dt>آخر تحديث</dt><dd dir="ltr">{{ r.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+        <dt>الوصف</dt><dd class="pre">{{ r.description }}</dd>
+    </dl>
+</div>
+
+<div class="card">
+    <h2>رد المطور</h2>
+
+    {% if is_dev %}
+    <form method="POST" action="{{ url_for('admin.report_update', report_id=r.id) }}" class="form">
+        <label>الحالة
+            <select name="status">
+                {% for key, label in statuses.items() %}
+                    <option value="{{ key }}" {% if r.status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>الرد
+            <textarea name="dev_reply" rows="5" maxlength="3000" placeholder="اكتبي وش سويتي أو وش تحتاجين من المدير...">{{ r.dev_reply or '' }}</textarea>
+        </label>
+        <small>عند الحفظ يوصل إيميل للمدير بالتحديث (ويطلع له إشعار في لوحته).</small>
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ الرد والحالة</button>
+        </div>
+    </form>
+    {% elif r.dev_reply %}
+        <p class="pre">{{ r.dev_reply }}</p>
+    {% else %}
+        <p class="muted">لسه ما فيه رد من المطور. بيوصلك إشعار لما يرد.</p>
+    {% endif %}
+</div>
+{% endblock %}

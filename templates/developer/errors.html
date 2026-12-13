@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}سجل الأخطاء{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+    <h1 class="page-title">سجل الأخطاء</h1>
+    <a href="{{ url_for('developer.index') }}">← رجوع للوحة المطور</a>
+</div>
+
+<div class="filter-tabs">
+    <a class="{% if show != 'all' %}active{% endif %}" href="{{ url_for('developer_errors.errors') }}">
+        المفتوحة <span class="count">{{ open_count }}</span>
+    </a>
+    <a class="{% if show == 'all' %}active{% endif %}" href="{{ url_for('developer_errors.errors', show='all') }}">
+        الكل <span class="count">{{ total }}</span>
+    </a>
+</div>
+
+<div class="card">
+    {% if items %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>الوقت</th>
+                <th>نوع الخطأ</th>
+                <th>الرسالة</th>
+                <th>الصفحة</th>
+                <th>الحالة</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in items %}
+            <tr>
+                <td>{{ e.id }}</td>
+                <td dir="ltr">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td dir="ltr"><code>{{ e.error_type }}</code></td>
+                <td class="comment-cell" dir="auto">{{ e.message }}</td>
+                <td dir="ltr"><small>{{ e.method }} {{ e.path }}</small></td>
+                <td>{% if e.resolved %}<span class="tag tag-on">منحلّ</span>{% else %}<span class="tag status-rejected">مفتوح</span>{% endif %}</td>
+                <td class="actions">
+                    <a href="{{ url_for('developer_errors.error_detail', error_id=e.id) }}">تفاصيل</a>
+                    <form method="POST" action="{{ url_for('developer_errors.error_resolve', error_id=e.id) }}">
+                        <button type="submit">{% if e.resolved %}إعادة فتح{% else %}تم الحل{% endif %}</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه أخطاء {% if show != 'all' %}مفتوحة{% endif %} 🎉</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>أدوات</h2>
+    <div class="actions">
+        <form method="POST" action="{{ url_for('developer_errors.test_error') }}">
+            <button type="submit">إنشاء خطأ تجريبي</button>
+        </form>
+        <form method="POST" action="{{ url_for('developer_errors.clear_resolved') }}"
+              onsubmit="return confirm('حذف كل الأخطاء المنحلّة نهائياً؟');">
+            <button type="submit" class="danger">حذف الأخطاء المنحلّة</button>
+        </form>
+    </div>
+    <p class="muted">الخطأ التجريبي يتأكد إن السجل يشتغل. وأثناء التطوير (APP_DEBUG=1) تطلع لك صفحة تفاصيل الخطأ، لكنه ينحفظ في السجل بنفس الطريقة.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة البرامج{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+    <h1 class="page-title">إدارة البرامج</h1>
+    {% if current_user.role == "admin" %}
+        <a class="btn-big btn-solid" href="{{ url_for('admin.program_new') }}">+ إضافة برنامج</a>
+    {% endif %}
+</div>
+
+{% if current_user.role != "admin" %}
+    <p class="muted">أنت في وضع العرض فقط.</p>
+{% endif %}
+
+<div class="card">
+    {% if programs %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>الترتيب</th>
+                <th>البرنامج</th>
+                <th>الحالة</th>
+                {% if current_user.role == "admin" %}<th>إجراءات</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in programs %}
+            <tr>
+                <td>{{ p.sort_order }}</td>
+                <td>{{ p.name_ar }}</td>
+                <td>{% if p.is_active %}<span class="tag tag-on">ظاهر</span>{% else %}<span class="tag tag-off">مخفي</span>{% endif %}</td>
+                {% if current_user.role == "admin" %}
+                <td class="actions">
+                    <a href="{{ url_for('admin.program_edit', program_id=p.id) }}">تعديل</a>
+                    <form method="POST" action="{{ url_for('admin.program_toggle', program_id=p.id) }}">
+                        <button type="submit">{% if p.is_active %}إخفاء{% else %}إظهار{% endif %}</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.program_delete', program_id=p.id) }}"
+                          onsubmit="return confirm('متأكد من حذف هذا البرنامج؟');">
+                        <button type="submit" class="danger">حذف</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه برامج بعد. اضغطي "إضافة برنامج" للبدء.</p>
+    {% endif %}
+</div>
+{% endblock %}

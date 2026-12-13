@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{% if discount %}تعديل عرض{% else %}إضافة عرض{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% if discount %}تعديل عرض{% else %}إضافة عرض{% endif %}</h1>
+
+<div class="card">
+    <form method="POST" class="form">
+        <label>اسم العرض بالعربي *
+            <input name="title_ar" value="{{ form.title_ar or '' }}" placeholder="مثال: خصم التسجيل المبكر" required>
+        </label>
+
+        <label>اسم العرض بالإنجليزي (اختياري الحين)
+            <input name="title_en" value="{{ form.title_en or '' }}" dir="ltr">
+        </label>
+
+        <label>يطبّق على
+            <select name="level_id">
+                <option value="">كل المراحل</option>
+                {% for l in levels %}
+                    <option value="{{ l.id }}" {% if form.level_id == l.id %}selected{% endif %}>{{ l.name_ar }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>نوع الخصم
+            <select name="kind">
+                <option value="percent" {% if form.kind != 'amount' %}selected{% endif %}>نسبة مئوية (%)</option>
+                <option value="amount" {% if form.kind == 'amount' %}selected{% endif %}>مبلغ ثابت (ريال)</option>
+            </select>
+        </label>
+
+        <label>قيمة الخصم *
+            <input name="value" type="number" min="0" step="any" value="{{ form.value|plain if form.value not in ('', None) else '' }}" required>
+        </label>
+
+        <label>تاريخ البداية (اتركيه فاضي لو يبدأ الحين)
+            <input name="start_date" type="date" value="{{ form.start_date or '' }}">
+        </label>
+
+        <label>تاريخ النهاية (اتركيه فاضي لو بدون نهاية)
+            <input name="end_date" type="date" value="{{ form.end_date or '' }}">
+        </label>
+
+        <label class="check">
+            <input name="is_active" type="checkbox" {% if form.is_active %}checked{% endif %}>
+            مفعّل
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ</button>
+            <a href="{{ url_for('admin_fees.fees') }}">إلغاء</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

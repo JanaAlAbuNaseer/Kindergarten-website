@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ st('school_name') }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% if font_link %}<link rel="stylesheet" href="{{ font_link }}">{% endif %}
+    {{ theme_tag }}
+</head>
+<body>
+
+    {# أيقونة تواصل: صورة لو مرفوعة، وإلا اختصار الاسم #}
+    {% macro social_icon(url, icon, short, title) %}
+        {% if url %}
+        <a class="social-link{% if icon %} has-img{% endif %}" href="{{ url }}" target="_blank" rel="noopener" title="{{ title }}" aria-label="{{ title }}">
+            {% if icon %}<img src="{{ url_for('static', filename='uploads/' ~ icon) }}" alt="{{ title }}">{% else %}{{ short }}{% endif %}
+        </a>
+        {% endif %}
+    {% endmacro %}
+
+    <!-- الطبقة العليا: السوشيال + اللوقو والاسم + أزرار اللغة والدخول -->
+    <header class="topbar">
+
+        <!-- السوشيال ميديا (الخانة الفاضية ما تظهر أيقونتها) -->
+        <div class="topbar-side topbar-empty social-bar">
+            {{ social_icon(s.social_instagram, s.social_icon_instagram, 'IG', 'انستقرام') }}
+            {{ social_icon(s.social_tiktok, s.social_icon_tiktok, 'TT', 'تيك توك') }}
+            {{ social_icon(s.social_snapchat, s.social_icon_snapchat, 'SC', 'سناب شات') }}
+            {{ social_icon(s.social_whatsapp, s.social_icon_whatsapp, 'WA', 'واتساب') }}
+            {{ social_icon(s.social_x, s.social_icon_x, 'X', 'إكس') }}
+            {{ social_icon(s.social_youtube, s.social_icon_youtube, 'YT', 'يوتيوب') }}
+        </div>
+
+        <!-- النص: اللوقو + اسم الروضة -->
+        <a class="brand" href="{{ url_for('home') }}">
+            {% if s.logo_file %}
+                <img class="logo-img" src="{{ url_for('static', filename='uploads/' ~ s.logo_file) }}" alt="{{ t('logo_alt') }}">
+            {% else %}
+                <img class="logo-img" src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ t('logo_alt') }}">
+            {% endif %}
+            <span class="brand-name">{{ st('school_name') }}</span>
+        </a>
+
+        <!-- اللغة وتحتها الدخول -->
+        <div class="topbar-side topbar-actions">
+            {% if lang == 'ar' %}
+                <a class="btn-lang" href="{{ url_for('public.set_lang', code='en') }}">English</a>
+            {% else %}
+                <a class="btn-lang" href="{{ url_for('public.set_lang', code='ar') }}">العربية</a>
+            {% endif %}
+
+            {% if current_user.is_authenticated %}
+                <span class="user-name">{{ t('welcome') }} {{ current_user.first_name }}</span>
+                <a class="btn-lang" href="{{ url_for('auth.change_password') }}">{{ t('nav_change_password') }}</a>
+                <a class="btn" href="{{ url_for('auth.logout') }}">{{ t('logout') }}</a>
+            {% else %}
+                <a class="btn" href="{{ url_for('auth.login') }}">{{ t('login') }}</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- زر القائمة (يظهر في الجوال فقط) -->
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="subnav">
+        ☰ {{ 'القائمة' if lang == 'ar' else 'Menu' }}
+    </button>
+
+    <!-- الطبقة الثانية: أزرار التنقل -->
+    <nav class="subnav" id="subnav">
+        <a href="{{ url_for('home') }}">{{ t('nav_home') }}</a>
+        <a href="{{ url_for('public.programs') }}">{{ t('nav_programs') }}</a>
+        <a href="{{ url_for('public.fees') }}">{{ t('nav_fees') }}</a>
+        {% if current_user.is_authenticated and current_user.role == 'parent' %}
+            <a href="{{ url_for('registration.my_applications') }}">{{ t('nav_my_applications') }}</a>
+        {% endif %}
+        {% if s.google_review_url %}
+            <a class="subnav-review" href="{{ s.google_review_url }}" target="_blank" rel="noopener">{{ t('nav_review') }}</a>
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.role in ['admin', 'developer'] %}
+            <a class="subnav-admin" href="{{ url_for('admin_applications.applications') }}">
+                {{ t('nav_admin_applications') }}
+                {% if pending_apps %}<span class="badge">{{ pending_apps }}</span>{% endif %}
+            </a>
+            <a class="subnav-admin" href="{{ url_for('admin.programs') }}">{{ t('nav_admin_programs') }}</a>
+            <a class="subnav-admin" href="{{ url_for('admin_fees.fees') }}">{{ t('nav_admin_fees') }}</a>
+            <a class="subnav-admin" href="{{ url_for('admin_comments.comments') }}">
+                {{ t('nav_admin_comments') }}
+                {% if pending_comments %}<span class="badge">{{ pending_comments }}</span>{% endif %}
+            </a>
+            <a class="subnav-admin" href="{{ url_for('admin.notifications') }}">الإشعارات وجوجل شيت</a>
+            <a class="subnav-admin" href="{{ url_for('admin.report_list') }}">
+                بلاغات الأعطال
+                {% if reports_badge %}<span class="badge">{{ reports_badge }}</span>{% endif %}
+            </a>
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.role == 'developer' %}
+            <a class="subnav-admin" href="{{ url_for('developer.index') }}">{{ t('nav_developer') }}</a>
+        {% endif %}
+    </nav>
+
+    <!-- رسائل النظام -->
+    <div class="flash-area">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="msg-{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <!-- محتوى كل صفحة يدخل هنا -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- الفوتر: الشريط المتحرك + الحقوق -->
+    <footer class="footer">
+        {% if ticker_comments %}
+        <div class="ticker">
+            <div class="ticker-track">
+                {% for c in ticker_comments %}
+                    <span class="ticker-item">“{{ c.text }}” <b>- {{ c.author_name }}</b></span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <p class="copyright">{{ t('copyright') }}</p>
+    </footer>
+
+    <script>
+        // زر القائمة في الجوال
+        (function () {
+            var btn = document.getElementById('navToggle');
+            var nav = document.getElementById('subnav');
+            if (!btn || !nav) return;
+            btn.addEventListener('click', function () {
+                var open = nav.classList.toggle('open');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        })();
+    </script>
+
+</body>
+</html>

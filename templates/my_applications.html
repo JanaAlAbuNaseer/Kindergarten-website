@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('my_apps') }}{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+    <h1 class="page-title">{{ t('my_apps') }}</h1>
+    <a class="btn-big btn-solid" href="{{ url_for('registration.register_child') }}">{{ t('new_request') }}</a>
+</div>
+
+<div class="card">
+    {% if items %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>{{ t('app_number') }}</th>
+                <th>{{ t('app_child') }}</th>
+                <th>{{ t('reg_level') }}</th>
+                <th>{{ t('app_time') }}</th>
+                <th>{{ t('app_status') }}</th>
+                <th>{{ t('app_interview') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in items %}
+            <tr>
+                <td>#{{ a.id }}</td>
+                <td>{{ a.child_name }}</td>
+                <td>{{ loc(a.level, 'name') }}</td>
+                <td dir="ltr">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td><span class="tag status-{{ a.status }}">{{ t('status_' ~ a.status) }}</span></td>
+                <td>
+                    {% if a.interview_at %}<span dir="ltr">{{ a.interview_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                    {% elif a.status in ['pending', 'interview'] %}<span class="muted">{{ t('app_interview_pending') }}</span>
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">{{ t('my_apps_empty') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

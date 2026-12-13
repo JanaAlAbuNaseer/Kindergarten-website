@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}
+سجلات النظام
+{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">
+    سجلات التكاملات والإشعارات
+</h1>
+
+<div class="card">
+
+    <h2>إحصائيات المزامنة</h2>
+
+    <p>
+        العمليات بانتظار المزامنة:
+        <strong>{{ pending_count }}</strong>
+    </p>
+
+    <p>
+        العمليات المكتملة:
+        <strong>{{ completed_count }}</strong>
+    </p>
+
+</div>
+
+<div class="card">
+
+    <h2>آخر عمليات النظام</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>رقم العملية</th>
+                    <th>الخدمة</th>
+                    <th>نوع العملية</th>
+                    <th>الحالة</th>
+                    <th>رقم الطلب</th>
+                    <th>التفاصيل</th>
+                    <th>التاريخ والوقت UTC</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+
+                <tr>
+
+                    <td>{{ row.id }}</td>
+
+                    <td>{{ row.service }}</td>
+
+                    <td>{{ row.action }}</td>
+
+                    <td>
+
+                        {% if row.status == 'success' %}
+
+                        <span style="color: green;">
+                            ناجحة
+                        </span>
+
+                        {% else %}
+
+                        <span style="color: red;">
+                            فاشلة
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ row.application_id or '-' }}
+                    </td>
+
+                    <td>{{ row.message }}</td>
+
+                    <td>
+                        {{ row.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="7">
+                        لا توجد عمليات مسجلة حتى الآن.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('developer_integrations.index') }}">
+        العودة إلى إعدادات التكاملات
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}حسابات المدراء{% endblock %}
+
+{% block content %}
+<h1 class="page-title">حسابات المدراء</h1>
+
+{% if creds %}
+<div class="card creds-box">
+    <h2>بيانات الدخول (تظهر مرة وحدة فقط)</h2>
+    <p>الإيميل: <strong dir="ltr">{{ creds.email }}</strong></p>
+    <p>كلمة المرور: <strong dir="ltr" class="creds-pass">{{ creds.password }}</strong></p>
+    {% if creds.must_change %}
+        <p class="muted">المدير بيُطلب منه تغييرها عند أول دخول.</p>
+    {% endif %}
+    <p class="muted">انسخيها وسلّميها للمدير بطريقة آمنة. ما نقدر نعرضها مرة ثانية، ولو ضاعت سوي كلمة جديدة.</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>الحسابات الحالية</h2>
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th>إجراءات</th></tr>
+        </thead>
+        <tbody>
+            {% for u in staff %}
+            <tr>
+                <td>{{ u.first_name }} {{ u.last_name }}</td>
+                <td dir="ltr">{{ u.email }}</td>
+                <td>{% if u.role == 'admin' %}مدير{% else %}مطور{% endif %}</td>
+                <td>
+                    {% if u.role == 'admin' %}
+                    <div class="actions">
+                        <form method="POST" action="{{ url_for('developer_staff.staff_reset', user_id=u.id) }}" class="inline-reset">
+                            <input type="text" name="password" placeholder="كلمة جديدة (أو اتركيها فاضية للتوليد)" dir="ltr">
+                            <label class="check"><input type="checkbox" name="must_change" checked> يغيّرها بعد الدخول</label>
+                            <button type="submit">تعيين كلمة مرور</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('developer_staff.staff_delete', user_id=u.id) }}"
+                              onsubmit="return confirm('حذف حساب هذا المدير نهائياً؟');">
+                            <button type="submit" class="danger">حذف</button>
+                        </form>
+                    </div>
+                    {% else %}
+                        <span class="muted">كلمة مرورك من «تغيير كلمة المرور»</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2>إنشاء حساب مدير جديد</h2>
+    <form method="POST" action="{{ url_for('developer_staff.staff_new') }}" class="form">
+        <input name="first_name" placeholder="الاسم الأول" required>
+        <input name="last_name" placeholder="الاسم الأخير" required>
+        <input name="email" type="email" placeholder="الإيميل (هو اسم المستخدم)" dir="ltr" required>
+        <input name="phone" type="tel" placeholder="الجوال 05xxxxxxxx" pattern="05[0-9]{8}" maxlength="10" required>
+        <input name="password" type="text" dir="ltr" placeholder="كلمة المرور (اتركيها فاضية ويولّد النظام وحدة قوية)">
+        <label class="check"><input type="checkbox" name="must_change" checked> يغيّرها المدير عند أول دخول</label>
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">إنشاء الحساب</button>
+            <a href="{{ url_for('developer.index') }}">رجوع</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة الرسوم{% endblock %}
+
+{% block content %}
+{% set is_admin = current_user.role == "admin" %}
+
+<h1 class="page-title">إدارة الرسوم</h1>
+
+{% if not is_admin %}
+    <p class="muted">أنت في وضع العرض فقط.</p>
+{% endif %}
+
+<!-- ================= المراحل والرسوم ================= -->
+<div class="card">
+    <div class="admin-head">
+        <h2>المراحل والرسوم</h2>
+        {% if is_admin %}
+            <a class="btn-big btn-solid" href="{{ url_for('admin_fees.level_new') }}">+ إضافة مرحلة</a>
+        {% endif %}
+    </div>
+
+    {% if levels %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>الترتيب</th>
+                <th>المرحلة</th>
+                <th>الرسوم (ريال)</th>
+                <th>الحالة</th>
+                {% if is_admin %}<th>إجراءات</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in levels %}
+            <tr>
+                <td>{{ l.sort_order }}</td>
+                <td>{{ l.name_ar }}</td>
+                <td>
+                    {% if is_admin %}
+                    <form method="POST" action="{{ url_for('admin_fees.level_price', level_id=l.id) }}" class="inline-price">
+                        <input type="number" name="fee" min="0" step="any" value="{{ l.fee|plain }}">
+                        <button type="submit">حفظ</button>
+                    </form>
+                    {% else %}
+                        {{ l.fee|money }}
+                    {% endif %}
+                </td>
+                <td>{% if l.is_active %}<span class="tag tag-on">ظاهر</span>{% else %}<span class="tag tag-off">مخفي</span>{% endif %}</td>
+                {% if is_admin %}
+                <td class="actions">
+                    <a href="{{ url_for('admin_fees.level_edit', level_id=l.id) }}">تعديل</a>
+                    <form method="POST" action="{{ url_for('admin_fees.level_toggle', level_id=l.id) }}">
+                        <button type="submit">{% if l.is_active %}إخفاء{% else %}إظهار{% endif %}</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin_fees.level_delete', level_id=l.id) }}"
+                          onsubmit="return confirm('متأكدة من حذف هذي المرحلة؟ (الخصومات المرتبطة بها تنحذف معها)');">
+                        <button type="submit" class="danger">حذف</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه مراحل بعد. اضغطي "إضافة مرحلة" للبدء.</p>
+    {% endif %}
+</div>
+
+<!-- ================= الخصومات والعروض ================= -->
+<div class="card">
+    <div class="admin-head">
+        <h2>الخصومات والعروض</h2>
+        {% if is_admin %}
+            <a class="btn-big btn-solid" href="{{ url_for('admin_fees.discount_new') }}">+ إضافة عرض</a>
+        {% endif %}
+    </div>
+
+    {% if discounts %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>العرض</th>
+                <th>المرحلة</th>
+                <th>الخصم</th>
+                <th>الفترة</th>
+                <th>الحالة</th>
+                {% if is_admin %}<th>إجراءات</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in discounts %}
+            <tr>
+                <td>{{ d.title_ar }}</td>
+                <td>{% if d.level %}{{ d.level.name_ar }}{% else %}كل المراحل{% endif %}</td>
+                <td>{% if d.kind == 'percent' %}{{ d.value|money }}%{% else %}{{ d.value|money }} ريال{% endif %}</td>
+                <td>
+                    {% if d.start_date or d.end_date %}
+                        {{ d.start_date or '...' }} ← {{ d.end_date or '...' }}
+                    {% else %}بدون تاريخ{% endif %}
+                </td>
+                <td>
+                    {% if d.id in running_ids %}<span class="tag tag-on">ساري الآن</span>
+                    {% elif not d.is_active %}<span class="tag tag-off">متوقف</span>
+                    {% else %}<span class="tag tag-off">خارج الفترة</span>{% endif %}
+                </td>
+                {% if is_admin %}
+                <td class="actions">
+                    <a href="{{ url_for('admin_fees.discount_edit', discount_id=d.id) }}">تعديل</a>
+                    <form method="POST" action="{{ url_for('admin_fees.discount_toggle', discount_id=d.id) }}">
+                        <button type="submit">{% if d.is_active %}إيقاف{% else %}تفعيل{% endif %}</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin_fees.discount_delete', discount_id=d.id) }}"
+                          onsubmit="return confirm('متأكدة من حذف هذا العرض؟');">
+                        <button type="submit" class="danger">حذف</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه عروض. اضغطي "إضافة عرض" لو تبين تسوين خصم.</p>
+    {% endif %}
+</div>
+
+<!-- ================= طرق الدفع ================= -->
+<div class="card">
+    <div class="admin-head">
+        <h2>طرق الدفع</h2>
+        {% if is_admin %}
+            <a class="btn-big btn-solid" href="{{ url_for('admin_fees.payment_new') }}">+ إضافة طريقة دفع</a>
+        {% endif %}
+    </div>
+
+    {% if payments %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>الترتيب</th>
+                <th>الطريقة</th>
+                <th>التفاصيل</th>
+                <th>الحالة</th>
+                {% if is_admin %}<th>إجراءات</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td>{{ p.sort_order }}</td>
+                <td>{{ p.name_ar }}</td>
+                <td>{{ p.details_ar or '—' }}</td>
+                <td>{% if p.is_active %}<span class="tag tag-on">ظاهر</span>{% else %}<span class="tag tag-off">مخفي</span>{% endif %}</td>
+                {% if is_admin %}
+                <td class="actions">
+                    <a href="{{ url_for('admin_fees.payment_edit', payment_id=p.id) }}">تعديل</a>
+                    <form method="POST" action="{{ url_for('admin_fees.payment_toggle', payment_id=p.id) }}">
+                        <button type="submit">{% if p.is_active %}إخفاء{% else %}إظهار{% endif %}</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin_fees.payment_delete', payment_id=p.id) }}"
+                          onsubmit="return confirm('متأكدة من حذف طريقة الدفع؟');">
+                        <button type="submit" class="danger">حذف</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه طرق دفع بعد.</p>
+    {% endif %}
+</div>
+{% endblock %}

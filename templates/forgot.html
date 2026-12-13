@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('forgot_title') }}{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+    <h1 class="page-title">{{ t('forgot_title') }}</h1>
+    <p class="muted">{{ t('forgot_hint') }}</p>
+
+    <form method="POST" class="form">
+        <input name="email" type="email" placeholder="{{ t('email') }}" dir="ltr" required>
+        <button type="submit" class="btn-big btn-solid">{{ t('send_code') }}</button>
+    </form>
+    <p class="auth-links"><a href="{{ url_for('auth.login') }}">{{ t('back_to_login') }}</a></p>
+</div>
+{% endblock %}

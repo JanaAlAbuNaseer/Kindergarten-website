@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}النصوص{% endblock %}
+
+{% block content %}
+<h1 class="page-title">نصوص الموقع</h1>
+
+<div class="card">
+    <p class="muted">
+        عدّلي أي نص بالعربي أو الإنجليزي واضغطي <strong>حفظ</strong> في الأسفل.
+        لو مسحتي الخانة أو رجعتيها للأصل، يرجع النص الأصلي.
+        الصفوف الملوّنة هي اللي تم تعديلها.
+    </p>
+
+    <input id="filter" class="filter-box" placeholder="ابحثي عن نص أو مفتاح...">
+
+    <form method="POST" class="form">
+        <div class="table-wrap">
+        <table class="table texts-table" id="texts-table">
+            <thead>
+                <tr>
+                    <th>المفتاح</th>
+                    <th>العربي</th>
+                    <th>English</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr class="{% if r.changed %}changed{% endif %}">
+                    <td><code>{{ r.key }}</code></td>
+                    <td><input name="ar__{{ r.key }}" value="{{ r.ar_val }}" title="الأصل: {{ r.ar_default }}"></td>
+                    <td><input name="en__{{ r.key }}" value="{{ r.en_val }}" dir="ltr" title="Original: {{ r.en_default }}"></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ النصوص</button>
+            <a href="{{ url_for('developer.index') }}">رجوع</a>
+        </div>
+    </form>
+
+    <form method="POST" class="form" onsubmit="return confirm('إرجاع كل النصوص للأصل؟ كل تعديلاتك بتنمسح.');">
+        <input type="hidden" name="action" value="reset_all">
+        <div class="form-actions">
+            <button type="submit" class="link-danger">إرجاع كل النصوص للأصل</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // بحث سريع داخل الجدول
+    document.getElementById('filter').addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        document.querySelectorAll('#texts-table tbody tr').forEach(function (tr) {
+            const text = tr.textContent.toLowerCase() +
+                Array.from(tr.querySelectorAll('input')).map(i => i.value.toLowerCase()).join(' ');
+            tr.style.display = text.includes(q) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

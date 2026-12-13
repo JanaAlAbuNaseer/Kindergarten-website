@@ -1,0 +1,6 @@
+venv/
+.env
+credentials.json
+rawda.db
+__pycache__/
+static/uploads/

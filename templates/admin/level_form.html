@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{% if level %}تعديل مرحلة{% else %}إضافة مرحلة{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% if level %}تعديل مرحلة{% else %}إضافة مرحلة{% endif %}</h1>
+
+<div class="card">
+    <form method="POST" class="form">
+        <label>اسم المرحلة بالعربي *
+            <input name="name_ar" value="{{ form.name_ar or '' }}" placeholder="مثال: الروضة الأولى KG1" required>
+        </label>
+
+        <label>اسم المرحلة بالإنجليزي (اختياري الحين)
+            <input name="name_en" value="{{ form.name_en or '' }}" dir="ltr" placeholder="KG1">
+        </label>
+
+        <label>الرسوم (ريال) *
+            <input name="fee" type="number" min="0" step="any" value="{{ form.fee|plain if form.fee not in ('', None) else '' }}" required>
+        </label>
+
+        <label>الترتيب (الأصغر يظهر أول)
+            <input name="sort_order" type="number" value="{{ form.sort_order or 0 }}">
+        </label>
+
+        <label class="check">
+            <input name="is_active" type="checkbox" {% if form.is_active %}checked{% endif %}>
+            ظاهرة للزوار
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ</button>
+            <a href="{{ url_for('admin_fees.fees') }}">إلغاء</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

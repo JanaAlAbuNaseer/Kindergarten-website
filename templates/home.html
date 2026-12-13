@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('nav_home') }} | {{ st('school_name') }}{% endblock %}
+
+{% block content %}
+
+<!-- التعريف -->
+<section class="hero">
+    <h1>{{ t('home_title') }}</h1>
+    <p>{{ st('about') }}</p>
+    {% if s.registration_form_url %}
+        <a class="btn-big" href="{{ s.registration_form_url }}" target="_blank" rel="noopener">{{ t('register_child') }}</a>
+    {% else %}
+        <a class="btn-big" href="{{ url_for('registration.register_child') }}">{{ t('register_child') }}</a>
+    {% endif %}
+</section>
+
+<!-- الرؤية -->
+<section class="card">
+    <h2>{{ t('our_vision') }}</h2>
+    <p>{{ st('vision') }}</p>
+</section>
+
+<!-- معلومات سريعة -->
+<section class="info-grid">
+    <div class="info-card">
+        <span class="info-label">{{ t('founded') }}</span>
+        <span class="info-value">{{ s.founded_year }}</span>
+    </div>
+    <div class="info-card">
+        <span class="info-label">{{ t('address') }}</span>
+        <span class="info-value">{{ st('address') }}</span>
+    </div>
+</section>
+
+<!-- الموقع -->
+<section class="card">
+    <h2>{{ t('our_location') }}</h2>
+    {% if s.map_embed_url %}
+        <iframe class="map" src="{{ s.map_embed_url }}" loading="lazy" allowfullscreen></iframe>
+    {% else %}
+        <p class="muted">{{ t('map_soon') }}</p>
+    {% endif %}
+    {% if s.directions_url %}
+        <a class="btn-big" href="{{ s.directions_url }}" target="_blank" rel="noopener">{{ t('directions') }}</a>
+    {% endif %}
+</section>
+
+<!-- تقييم قوقل -->
+<section class="card review-box">
+    <h2>{{ t('your_opinion') }}</h2>
+    <p>{{ t('review_text') }}</p>
+    {% if s.google_review_url %}
+        <a class="btn-big" href="{{ s.google_review_url }}" target="_blank" rel="noopener">{{ t('rate_google') }}</a>
+    {% else %}
+        <p class="muted">{{ t('review_soon') }}</p>
+    {% endif %}
+</section>
+
+<!-- آراء الأهالي -->
+<section class="card" id="comments">
+    <h2>{{ t('parents_say') }}</h2>
+
+    {% if ticker_comments %}
+    <div class="comment-grid">
+        {% for c in ticker_comments[:6] %}
+        <blockquote class="comment-card">
+            <p>“{{ c.text }}”</p>
+            <footer>— {{ c.author_name }}</footer>
+        </blockquote>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="muted">{{ t('no_comments') }}</p>
+    {% endif %}
+
+    <h3 class="comment-form-title">{{ t('share_opinion') }}</h3>
+    <form method="POST" action="{{ url_for('public.comment_new') }}" class="form">
+        <input name="author_name" maxlength="60" placeholder="{{ t('your_name') }}" required>
+        <textarea name="text" rows="4" maxlength="500" placeholder="{{ t('your_comment') }}" required></textarea>
+
+        <!-- حقل مخفي لصيد البوتات: لا تعبّينه -->
+        <div class="hp" aria-hidden="true">
+            <input name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <small>{{ t('comment_note') }}</small>
+        <button type="submit" class="btn-big btn-solid">{{ t('send_comment') }}</button>
+    </form>
+</section>
+
+{% endblock %}

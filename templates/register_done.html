@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('done_title') }}{% endblock %}
+
+{% block content %}
+<div class="card auth-card done-box">
+    <h1 class="page-title">{{ t('done_title') }} ✅</h1>
+    <p>{{ t('done_text') }}</p>
+
+    <p class="app-number">{{ t('app_number') }}: <strong>#{{ a.id }}</strong></p>
+    <p class="muted">{{ t('app_time') }}: <span dir="ltr">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span></p>
+
+    <p class="auth-links">
+        <a href="{{ url_for('registration.my_applications') }}">{{ t('my_apps') }}</a>
+    </p>
+</div>
+{% endblock %}

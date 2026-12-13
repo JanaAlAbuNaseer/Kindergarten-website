@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}بيانات الروضة{% endblock %}
+
+{% block content %}
+<h1 class="page-title">بيانات الروضة واللوقو</h1>
+
+<!-- اللوقو -->
+<div class="card">
+    <h2>اللوقو</h2>
+    <p class="muted">PNG أو JPG أو WEBP، أقل من 2 ميغا. يفضّل خلفية شفافة.</p>
+    <img class="logo-preview"
+         src="{% if values.logo_file %}{{ url_for('static', filename='uploads/' ~ values.logo_file) }}{% else %}{{ url_for('static', filename='images/logo.png') }}{% endif %}"
+         alt="اللوقو الحالي">
+
+    <form method="POST" action="{{ url_for('developer.logo') }}" enctype="multipart/form-data" class="form">
+        <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp">
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">رفع اللوقو</button>
+        </div>
+    </form>
+
+    {% if values.logo_file %}
+    <form method="POST" action="{{ url_for('developer.logo') }}" class="form">
+        <input type="hidden" name="action" value="remove">
+        <div class="form-actions">
+            <button type="submit" class="link-danger">حذف اللوقو المرفوع والرجوع للافتراضي</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<!-- صور أيقونات السوشيال -->
+<div class="card">
+    <h2>صور أيقونات التواصل الاجتماعي</h2>
+    <p class="muted">ارفعي صورة لكل تطبيق (PNG أو JPG أو WEBP، أقل من 1 ميغا). يفضّل صورة مربعة أو دائرية، حجمها 200×200 تقريباً. لو ما رفعتي صورة يظهر اختصار الاسم (IG, TT...).</p>
+
+    <div class="icon-grid">
+        {% for key, label, short in social_keys %}
+        {% set ikey = key.replace('social_', 'social_icon_', 1) %}
+        {% set icon = values[ikey] %}
+        <div class="icon-item">
+            <div class="icon-preview">
+                {% if icon %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ icon) }}" alt="{{ label }}">
+                {% else %}
+                    <span>{{ short }}</span>
+                {% endif %}
+            </div>
+            <strong>{{ label }}</strong>
+
+            <form method="POST" action="{{ url_for('developer.social_icon', key=key) }}" enctype="multipart/form-data" class="form">
+                <input type="file" name="icon" accept=".png,.jpg,.jpeg,.webp" required>
+                <button type="submit" class="btn-big btn-solid">رفع</button>
+            </form>
+
+            {% if icon %}
+            <form method="POST" action="{{ url_for('developer.social_icon', key=key) }}" class="form">
+                <input type="hidden" name="action" value="remove">
+                <button type="submit" class="link-danger">حذف الصورة</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- البيانات وروابط السوشيال في نموذج واحد -->
+<div class="card">
+    <form method="POST" class="form">
+        <h2>بيانات الروضة</h2>
+        {% for key, label, kind in fields %}
+        <label>{{ label }}
+            {% if kind == 'textarea' %}
+                <textarea name="{{ key }}" rows="3" {% if key.endswith('_en') %}dir="ltr"{% endif %}>{{ values[key] }}</textarea>
+            {% elif kind == 'url' %}
+                <input name="{{ key }}" value="{{ values[key] }}" dir="ltr" placeholder="https://...">
+            {% else %}
+                <input name="{{ key }}" value="{{ values[key] }}" {% if key.endswith('_en') %}dir="ltr"{% endif %}>
+            {% endif %}
+        </label>
+        {% endfor %}
+
+        <h2>روابط حسابات التواصل الاجتماعي</h2>
+        <p class="muted">الروابط الحالية وهمية للتجربة. بدّليها بروابط حساباتكم الحقيقية، وفرّغي أي خانة لإخفاء أيقونتها.</p>
+        {% for key, label, kind in social %}
+        <label>{{ label }}
+            <input name="{{ key }}" value="{{ values[key] }}" dir="ltr" placeholder="https://...">
+        </label>
+        {% endfor %}
+
+        <p class="muted">خانات بيانات الروضة لو تركتيها فاضية يرجع النص الافتراضي. لخانة الخريطة تقدرين تلصقين كود iframe كامل وأنا أطلع الرابط منه.</p>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">حفظ</button>
+            <a href="{{ url_for('developer.index') }}">رجوع</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

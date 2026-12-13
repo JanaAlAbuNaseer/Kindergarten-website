@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}خطأ #{{ e.id }}{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+    <h1 class="page-title">خطأ #{{ e.id }}</h1>
+    <a href="{{ url_for('developer_errors.errors') }}">← رجوع للسجل</a>
+</div>
+
+<div class="card">
+    <dl class="detail-list">
+        <dt>الوقت</dt><dd dir="ltr">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+        <dt>النوع</dt><dd dir="ltr"><code>{{ e.error_type }}</code></dd>
+        <dt>الرسالة</dt><dd dir="auto">{{ e.message }}</dd>
+        <dt>الصفحة</dt><dd dir="ltr">{{ e.method }} {{ e.path }}</dd>
+        <dt>رقم المستخدم</dt><dd>{{ e.user_id or 'زائر' }}</dd>
+        <dt>الجهاز (IP)</dt><dd dir="ltr">{{ e.ip or '—' }}</dd>
+        <dt>الحالة</dt>
+        <dd>{% if e.resolved %}<span class="tag tag-on">منحلّ</span>{% else %}<span class="tag status-rejected">مفتوح</span>{% endif %}</dd>
+    </dl>
+
+    <form method="POST" action="{{ url_for('developer_errors.error_resolve', error_id=e.id) }}" class="form">
+        <div class="form-actions">
+            <button type="submit" class="btn-big btn-solid">{% if e.resolved %}إعادة فتح الخطأ{% else %}تعليمه كمنحلّ{% endif %}</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>تفاصيل الخطأ (Traceback)</h2>
+    <p class="muted">انسخي هذا النص وأرسليه لي لو احتجتي مساعدة في الإصلاح.</p>
+    <pre class="traceback" dir="ltr">{{ e.traceback }}</pre>
+</div>
+{% endblock %}

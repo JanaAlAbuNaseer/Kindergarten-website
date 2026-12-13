@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة التعليقات{% endblock %}
+
+{% block content %}
+{% set is_admin = current_user.role == "admin" %}
+
+<h1 class="page-title">إدارة التعليقات</h1>
+
+{% if not is_admin %}
+    <p class="muted">أنت في وضع العرض فقط.</p>
+{% endif %}
+
+<div class="card">
+    <p>
+        بانتظار الاعتماد: <strong>{{ pending }}</strong>
+        &nbsp;|&nbsp; الإجمالي: <strong>{{ comments|length }}</strong>
+    </p>
+    <p class="muted">التعليق المعتمد يظهر في الرئيسية وفي الشريط المتحرك أسفل كل الصفحات.</p>
+
+    {% if comments %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>التعليق</th>
+                <th>التاريخ</th>
+                <th>الحالة</th>
+                {% if is_admin %}<th>إجراءات</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in comments %}
+            <tr>
+                <td>{{ c.author_name }}</td>
+                <td class="comment-cell">{{ c.text }}</td>
+                <td>{{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    {% if c.is_approved %}<span class="tag tag-on">ظاهر</span>
+                    {% else %}<span class="tag tag-wait">بانتظار الاعتماد</span>{% endif %}
+                </td>
+                {% if is_admin %}
+                <td class="actions">
+                    {% if c.is_approved %}
+                    <form method="POST" action="{{ url_for('admin_comments.comment_hide', comment_id=c.id) }}">
+                        <button type="submit">إخفاء</button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('admin_comments.comment_approve', comment_id=c.id) }}">
+                        <button type="submit">اعتماد</button>
+                    </form>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('admin_comments.comment_delete', comment_id=c.id) }}"
+                          onsubmit="return confirm('متأكدة من حذف هذا التعليق نهائياً؟');">
+                        <button type="submit" class="danger">حذف</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p class="muted">ما فيه تعليقات بعد.</p>
+    {% endif %}
+</div>
+{% endblock %}
